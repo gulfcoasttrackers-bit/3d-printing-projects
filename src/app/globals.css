@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5efe4;
+  --foreground: #1f1f1c;
+  --surface: rgba(255, 252, 246, 0.86);
+  --surface-strong: #fff9ef;
+  --line: rgba(74, 62, 46, 0.16);
+  --accent: #bd5f2d;
+  --accent-deep: #7d3515;
+  --accent-soft: #ebc39d;
+  --ink-muted: #64584d;
+  --glow: rgba(189, 95, 45, 0.16);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(255, 214, 174, 0.75), transparent 34%),
+    radial-gradient(circle at top right, rgba(115, 148, 166, 0.32), transparent 28%),
+    linear-gradient(180deg, #f7f0e6 0%, #f2eadf 45%, #ede2d3 100%);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(189, 95, 45, 0.2);
+}
+
+.mesh-grid {
+  background-image:
+    linear-gradient(to right, rgba(125, 53, 21, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 53, 21, 0.08) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 60px -34px var(--glow);
+  backdrop-filter: blur(16px);
+}
+
+.eyebrow {
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.status-pill {
+  border: 1px solid rgba(125, 53, 21, 0.14);
+  background: rgba(255, 249, 239, 0.84);
+}

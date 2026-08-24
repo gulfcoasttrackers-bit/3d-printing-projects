@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  INTAKE
+  SCOPING
+  IN_PROGRESS
+  REVIEW_DOCS
+  PRODUCTION
+  COMPLETE
+}
+
+enum ProjectPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ShapeType {
+  BRACKET
+  ENCLOSURE
+  SPACER
+  PLATE
+  KNOB
+  ADAPTER
+  CUSTOM
+}
+
+enum AssetType {
+  CAD_SOURCE
+  STL
+  PREVIEW
+  DOCUMENTATION
+}
+
+model Project {
+  id                 String            @id @default(cuid())
+  slug               String            @unique
+  title              String
+  requesterName      String
+  applicationName    String
+  summary            String
+  status             ProjectStatus
+  priority           ProjectPriority
+  assignedPm         String
+  assignedDesigner   String
+  assignedTechnician String
+  targetDate         DateTime?
+  revisionCount      Int               @default(0)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  requirements       ProjectRequirement?
+  assets             ProjectAsset[]
+  statusHistory      StatusHistory[]
+  productionChecks   ProductionCheck[]
+}
+
+model ProjectRequirement {
+  id                String    @id @default(cuid())
+  projectId         String    @unique
+  project           Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  shapeType         ShapeType
+  lengthMm          Float?
+  widthMm           Float?
+  depthMm           Float?
+  thicknessMm       Float?
+  materialType      String
+  materialDensity   String?
+  color             String?
+  toleranceNotes    String?
+  functionalNotes   String?
+  supportNotes      String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model ProjectAsset {
+  id            String    @id @default(cuid())
+  projectId     String
+  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assetType     AssetType
+  label         String
+  filePath      String
+  fileFormat    String
+  revisionLabel String?
+  uploadedAt    DateTime  @default(now())
+}
+
+model StatusHistory {
+  id         String        @id @default(cuid())
+  projectId  String
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  fromStatus ProjectStatus?
+  toStatus   ProjectStatus
+  changedBy  String
+  changedAt  DateTime      @default(now())
+  note       String?
+}
+
+model ProductionCheck {
+  id                 String   @id @default(cuid())
+  projectId          String
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  meshValidated      Boolean  @default(false)
+  dimensionsVerified Boolean  @default(false)
+  slicerProfile      String?
+  qcNotes            String?
+  completedAt        DateTime?
+  createdAt          DateTime @default(now())
+}
