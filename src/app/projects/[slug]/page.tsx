@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AssetType } from "@prisma/client";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { formatDateOnly } from "@/lib/date-format";
 import { priorityLabels, statusClass, statusLabels } from "@/lib/project-meta";
 
 type Params = {
@@ -87,6 +88,9 @@ export default async function ProjectDetailPage({ params }: Params) {
             </span>
             <span className="status-pill rounded-full px-3 py-1">
               Application: {project.applicationName}
+            </span>
+            <span className="status-pill rounded-full px-3 py-1">
+              Target date: {project.targetDate ? formatDateOnly(project.targetDate) : "Not set"}
             </span>
           </div>
         </div>

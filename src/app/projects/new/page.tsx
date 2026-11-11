@@ -1,6 +1,89 @@
+"use client";
+
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+const formDraftKey = "p004-intake-form-draft";
 
 export default function NewProjectPage() {
+  const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const form = formRef.current;
+    const savedDraft = window.sessionStorage.getItem(formDraftKey);
+
+    if (!form || !savedDraft) {
+      return;
+    }
+
+    try {
+      const values = JSON.parse(savedDraft) as Record<string, string>;
+      for (const [name, value] of Object.entries(values)) {
+        const field = form.elements.namedItem(name);
+        if (
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLSelectElement ||
+          field instanceof HTMLTextAreaElement
+        ) {
+          field.value = value;
+        }
+      }
+    } catch {
+      window.sessionStorage.removeItem(formDraftKey);
+    }
+  }, []);
+
+  function persistDraft() {
+    const form = formRef.current;
+    if (form) {
+      window.sessionStorage.setItem(
+        formDraftKey,
+        JSON.stringify(Object.fromEntries(new FormData(form).entries())),
+      );
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(event.currentTarget.action, {
+        method: "POST",
+        body: new FormData(event.currentTarget),
+      });
+
+      if (!response.ok) {
+        const result = (await response.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        setError(
+          result?.error ??
+            "Unable to save this request. Your entries are preserved.",
+        );
+        return;
+      }
+
+      if (response.redirected) {
+        window.sessionStorage.removeItem(formDraftKey);
+        router.push(new URL(response.url).pathname);
+      } else {
+        setError(
+          "Unexpected response while saving. Your entries are preserved.",
+        );
+      }
+    } catch {
+      setError("Unable to reach the server. Your entries are preserved.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <main className="mesh-grid flex-1">
       <section className="mx-auto w-full max-w-4xl px-5 py-8 sm:px-8 lg:px-10">
@@ -22,7 +105,14 @@ export default function NewProjectPage() {
             </Link>
           </div>
 
-          <form action="/api/projects" method="post" className="mt-7 grid gap-6">
+          <form
+            ref={formRef}
+            action="/api/projects"
+            method="post"
+            onChange={persistDraft}
+            onSubmit={handleSubmit}
+            className="mt-7 grid gap-6"
+          >
             <div className="grid gap-4 md:grid-cols-2">
               <label className="grid gap-2 text-sm">
                 <span className="font-medium">Project title</span>
@@ -136,7 +226,7 @@ export default function NewProjectPage() {
               </label>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <label className="grid gap-2 text-sm">
                 <span className="font-medium">Color</span>
                 <input
@@ -156,6 +246,14 @@ export default function NewProjectPage() {
                   <option value="MEDIUM">Medium</option>
                   <option value="HIGH">High</option>
                 </select>
+              </label>
+              <label className="grid gap-2 text-sm">
+                <span className="font-medium">Target date (optional)</span>
+                <input
+                  name="targetDate"
+                  type="date"
+                  className="rounded-xl border border-[var(--line)] bg-white/80 px-3 py-2"
+                />
               </label>
             </div>
 
@@ -180,11 +278,17 @@ export default function NewProjectPage() {
               />
             </label>
 
+            {error && (
+              <p role="alert" className="text-sm font-medium text-red-700">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
+              disabled={isSubmitting}
               className="inline-flex h-11 w-fit items-center justify-center rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-white transition hover:bg-[var(--accent-deep)]"
             >
-              Create request
+              {isSubmitting ? "Creating..." : "Create request"}
             </button>
           </form>
         </div>

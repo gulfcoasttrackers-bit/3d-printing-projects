@@ -12,6 +12,13 @@
 - Intake form now writes to the backend DB and redirects to per-project detail pages.
 - Dashboard status counts and project rows load from DB records at page load.
 - Refresh completed on `2026-08-24` to restore current project freshness and keep the active roadmap lane out of stale/watch escalation drift.
+- Governance status on `2026-09-10`: README and roadmap freshness checkpoint completed; the stale P-004 signal and escalation are cleared.
+- `2026-10-01` pilot runtime: available on the LAN at `http://192.168.86.86:3001`; production build and lint pass, and the dashboard returns HTTP 200. This is an unauthenticated development server for internal pilot validation, not a production release.
+- Pilot acceptance: accepted on `2026-10-19` after Quinn witnessed all 8 checks, including the LAN-origin form submission after the relative-redirect fix. The temporary record was removed and the original database contents were verified unchanged; see [the pilot acceptance record](docs/pilot-acceptance-record.md). Production release readiness remains a separate open decision.
+- Work resumed on `2026-11-01` after the usage-budget pause. The owner confirmed this AppDev workspace as canonical; the freshness scanner monitors it with workspace-relative paths. The separate AppDevLocal copy remains untouched (3 project rows versus 4 here); no database merge or deletion was performed.
+- Optional target-date intake was added and verified on `2026-11-01`: valid dates persist and display consistently on the dashboard and detail page, invalid calendar dates receive a field-specific 400 response, and PM/designer/technician defaults are unchanged.
+- Intake draft persistence and LAN-origin support are present in the current change set; lint and production build pass on `2026-11-11`. Draft restoration has not yet been browser-verified.
+- Remaining scope: workflow transition/audit rules, detail and asset metadata, viewer/review boundaries, and a separate production release-readiness go/no-go. Field-specific API errors for other required fields remain a follow-up.
 
 ## Product Goal
 

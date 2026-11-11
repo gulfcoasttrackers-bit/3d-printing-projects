@@ -39,6 +39,7 @@ Create a web application that manages custom 3D printing work from intake throug
 - Load project status on the main page at page load.
 - Support per-project pages with requirements, status, notes, revisions, and file references.
 - Track assigned role ownership and due dates.
+- Allow an optional target date on intake; keep PM, designer, and technician assignments at their existing defaults.
 
 ### Workflow
 

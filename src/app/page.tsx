@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProjectStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { formatDateOnly } from "@/lib/date-format";
 import { priorityLabels, statusClass, statusLabels } from "@/lib/project-meta";
 
 const statusOrder: ProjectStatus[] = [
@@ -150,7 +151,7 @@ export default async function Home() {
                     </td>
                     <td className="px-3 py-3 align-top text-[var(--ink-muted)]">
                       {project.targetDate
-                        ? project.targetDate.toLocaleDateString()
+                        ? formatDateOnly(project.targetDate)
                         : "-"}
                     </td>
                     <td className="rounded-r-2xl px-3 py-3 align-top">

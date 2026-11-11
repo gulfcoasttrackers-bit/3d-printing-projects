@@ -52,10 +52,33 @@ export async function POST(request: Request) {
   const applicationName = toStringValue(formData.get("applicationName"));
   const summary = toStringValue(formData.get("summary"));
   const materialType = toStringValue(formData.get("materialType"));
+  const targetDateInput = formData.get("targetDate");
+  const targetDateValue = toStringValue(targetDateInput);
 
   if (!title || !requesterName || !applicationName || !summary || !materialType) {
     return NextResponse.json(
       { error: "Missing required fields." },
+      { status: 400 },
+    );
+  }
+
+  let targetDate: Date | undefined;
+  if (targetDateValue) {
+    const parsedDate = new Date(`${targetDateValue}T00:00:00.000Z`);
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(targetDateValue) ||
+      Number.isNaN(parsedDate.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== targetDateValue
+    ) {
+      return NextResponse.json(
+        { error: "Target date must be a valid date in YYYY-MM-DD format." },
+        { status: 400 },
+      );
+    }
+    targetDate = parsedDate;
+  } else if (targetDateInput !== null && typeof targetDateInput !== "string") {
+    return NextResponse.json(
+      { error: "Target date must be a valid date in YYYY-MM-DD format." },
       { status: 400 },
     );
   }
@@ -90,6 +113,7 @@ export async function POST(request: Request) {
     assignedPm: "PM (@piper)",
     assignedDesigner: "CAD Designer",
     assignedTechnician: "Production Technician",
+    targetDate,
     requirements: {
       create: {
         shapeType,
@@ -123,5 +147,8 @@ export async function POST(request: Request) {
   revalidatePath("/");
   revalidatePath(`/projects/${project.slug}`);
 
-  return NextResponse.redirect(new URL(`/projects/${project.slug}`, request.url), 303);
+  return new NextResponse(null, {
+    status: 303,
+    headers: { Location: `/projects/${project.slug}` },
+  });
 }
